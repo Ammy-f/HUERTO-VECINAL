@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HuertoComunidad HCI — Gestión Inclusiva de Huerto Urbano</title>
+  <style>
+    /* ==========================================================================
+       1. SISTEMA DE TOKENS Y PALETA ESTRICTA 60-30-10
+       - 60% Verde Fosforescente Suave / Lima Controlado (#76E038 / #5AC81F / #EFFCE6)
+       - 30% Blanco Puro (#FFFFFF) para calma visual y cero fatiga ocular
+       - 10% Naranja Señalético (#FF6B00 / #E55A00) para acciones clave y guía
+       ========================================================================== */
+    :root {
+      /* 30% Blanco Puro: Base limpia del fondo general y lectura descansada */
+      --bg-base: #FFFFFF;
+      --bg-surface: #FFFFFF;
+
+      /* 60% Verde Fosforescente Suave / Lima Vibrante Controlado */
+      --green-neon: #76E038;
+      --green-vivid: #5AC81F;
+      --green-border: #52B818;
+      --green-dark-text: #163B09;
+      --green-soft-bg: #EFFCE6;
+      --green-tint-bg: #E2F9D3;
+
+      /* 10% Naranja Señalético: Botones principales, pestañas activas y alertas */
+      --orange-signal: #FF6B00;
+      --orange-hover: #E05A00;
+      --orange-soft: #FFF1E6;
+      --orange-border: #FF6B00;
+
+      /* Neutros de alta legibilidad */
+      --text-main: #142112;
+      --text-muted: #3F523C;
+      --border-neutral: #C7D9C3;
+      --status-gray-bg: #EEF2ED;
+      --status-gray-text: #455244;
+      --status-blue-bg: #E6F4FF;
+      --status-blue-text: #0A4D8C;
+      --status-blue-border: #3B9AE8;
+
+      /* Tipografía escalable y geometría */
+      --font-scale: 1;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --border-w: 2px;
+      --shadow-soft: 0 4px 14px rgba(22, 59, 9, 0.07);
+      --focus-ring: 0 0 0 4px rgba(255, 107, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       2. MODO ALTO CONTRASTE (DISEÑO INCLUSIVO WCAG AAA)
+       ========================================================================== */
+    body.high-contrast {
+      --bg-base: #000000;
+      --bg-surface: #0A0A0A;
+      --green-neon: #00FF66;
+      --green-vivid: #00FF66;
+      --green-border: #00FF66;
+      --green-dark-text: #00FF66;
+      --green-soft-bg: #111911;
+      --green-tint-bg: #162416;
+      --orange-signal: #FFD600;
+      --orange-hover: #FFEE55;
+      --orange-soft: #1F1A00;
+      --orange-border: #FFD600;
+      --text-main: #FFFFFF;
+      --text-muted: #E5E5E5;
+      --border-neutral: #FFFFFF;
+      --status-gray-bg: #222222;
+      --status-gray-text: #FFFFFF;
+      --status-blue-bg: #001B33;
+      --status-blue-text: #66B8FF;
+      --status-blue-border: #66B8FF;
+      --border-w: 3px;
+      --shadow-soft: none;
+    }
+
+    body.large-text {
+      --font-scale: 1.16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-top: 86px;
+      padding-bottom: 90px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* ==========================================================================
+       3. BARRA DE NAVEGACIÓN SUPERIOR FIJA (VISIBILIDAD DE ESTADO + 3 SEGMENTOS)
+       ========================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background-color: var(--bg-surface);
+      border-bottom: 3px solid var(--green-border);
+      box-shadow: 0 3px 12px rgba(20, 33, 18, 0.08);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-zone {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--green-dark-text);
+      background: var(--green-soft-bg);
+      border: 1.5px solid var(--green-border);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-tab {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: var(--border-w) solid var(--green-border);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-tab:hover {
+      background-color: var(--green-soft-bg);
+    }
+
+    /* 10% Naranja Señalético en la pestaña activa para máxima orientación */
+    .nav-tab.active {
+      background-color: var(--orange-signal);
+      border-color: var(--orange-signal);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(255, 107, 0, 0.35);
+    }
+
+    body.high-contrast .nav-tab.active {
+      color: #000000;
+      font-weight: 900;
+    }
+
+    .tab-badge {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .nav-tab:not(.active) .tab-badge {
+      background: var(--green-soft-bg);
+      color: var(--green-dark-text);
+      border: 1px solid var(--green-border);
+    }
+
+    .a11y-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-a11y {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: var(--border-w) solid var(--border-neutral);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-a11y[aria-pressed="true"] {
+      background: var(--orange-signal);
+      border-color: var(--orange-signal);
+      color: #FFFFFF;
+    }
+
+    body.high-contrast .btn-a11y[aria-pressed="true"] {
+      color: #000000;
+    }
+
+    /* ==========================================================================
+       4. WIDGET FLOTANTE / FIJO DE ASISTENTE IA (NO OPACA LA PANTALLA)
+       ========================================================================== */
+    .ai-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .ai-pill-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 3px solid var(--green-border);
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .ai-main-trigger {
+      min-height: 46px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--green-neon);
+      color: #0F2906;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-main-trigger.off {
+      background: var(--status-gray-bg);
+      color: var(--status-gray-text);
+    }
+
+    .ai-power-switch {
+      min-height: 42px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--orange-signal);
+      background: var(--orange-signal);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    body.high-contrast .ai-power-switch {
+      color: #000000;
+    }
+
+    .ai-power-switch.is-off {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border-neutral);
+    }
+
+    .ai-drawer {
+      width: 370px;
+      max-width: 100%;
+      background: var(--bg-surface);
+      border: 3px solid var(--green-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      padding: 16px;
+      display: none;
+    }
+
+    .ai-drawer.open {
+      display: block;
+    }
+
+    .ai-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--green-soft-bg);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .ai-status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--green-vivid);
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 0 3px var(--green-tint-bg);
+    }
+
+    .ai-status-dot.off {
+      background: #888;
+      box-shadow: none;
+    }
+
+    /* ==========================================================================
+       5. CONTENEDORES GENERALES Y SISTEMA DE REJILLA (60% VERDE / 30% BLANCO)
+       ========================================================================== */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cajas verdes destacadas (60% protagonista controlado sobre 30% fondo blanco) */
+    .green-frame {
+      background-color: var(--green-soft-bg);
+      border: var(--border-w) solid var(--green-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .white-card {
+      background-color: var(--bg-surface);
+      border: var(--border-w) solid var(--green-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Botones 10% Naranja Señalético */
+    .btn-orange {
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--orange-signal);
+      background-color: var(--orange-signal);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-orange:hover {
+      background-color: var(--orange-hover);
+    }
+
+    .btn-orange:active {
+      transform: scale(0.98);
+    }
+
+    body.high-contrast .btn-orange {
+      color: #000000;
+    }
+
+    .btn-green {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--green-border);
+      background-color: var(--green-neon);
+      color: #102B07;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-green:hover {
+      background-color: var(--green-vivid);
+    }
+
+    .btn-outline {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: var(--border-w) solid var(--green-border);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--green-soft-bg);
+    }
+
+    /* ==========================================================================
+       6. VISTA 1: ASOCIACIÓN VECINAL (20 VECINOS)
+       ========================================================================== */
+    .alarm-banner {
+      background-color: var(--orange-soft);
+      border: 3px solid var(--orange-signal);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .alarm-badge {
+      background: var(--orange-signal);
+      color: #FFFFFF;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    body.high-contrast .alarm-badge {
+      color: #000000;
+    }
+
+    /* 3 Cuadros de Texto Grandes al Medio (Mensajes recientes de vecinos) */
+    .neighbor-messages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .neighbor-msg-card {
+      background: var(--bg-surface);
+      border: 3px solid var(--green-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 155px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--green-soft-bg);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .msg-author {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--green-dark-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .msg-time {
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: var(--green-soft-bg);
+      color: var(--green-dark-text);
+      border: 1.5px solid var(--green-border);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .msg-body {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .compose-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .input-field {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: var(--border-w) solid var(--green-border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+
+    /* Debajo de mensajes: 2 cuadros divididos iguales */
+    .split-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .live-pulse {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--green-vivid);
+      display: inline-block;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(90, 200, 31, 0.7); }
+      70% { box-shadow: 0 0 0 9px rgba(90, 200, 31, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(90, 200, 31, 0); }
+    }
+
+    .online-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .online-chip {
+      background: var(--bg-surface);
+      border: 2px solid var(--green-border);
+      border-radius: var(--radius-pill);
+      padding: 5px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .last-call-box {
+      background: var(--bg-surface);
+      border: 2px dashed var(--orange-signal);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    /* Etiquetas de disponibilidad por colores */
+    .day-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .day-pill {
+      min-height: 40px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--green-border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .day-pill.active {
+      background: var(--orange-signal);
+      border-color: var(--orange-signal);
+      color: #FFFFFF;
+    }
+
+    body.high-contrast .day-pill.active {
+      color: #000000;
+    }
+
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .schedule-row {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-neutral);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-avail-green {
+      background: var(--green-neon);
+      color: #0F2B06;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+    }
+
+    .tag-avail-orange {
+      background: var(--orange-signal);
+      color: #FFFFFF;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+    }
+
+    body.high-contrast .tag-avail-orange {
+      color: #000000;
+    }
+
+    .tag-avail-gray {
+      background: var(--status-gray-bg);
+      color: var(--status-gray-text);
+      border: 1.5px solid #9EB09C;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       7. VISTA 2: JÓVENES CULTIVADORES (16 A 25 AÑOS)
+       ========================================================================== */
+    .voice-search-hero {
+      background: var(--green-soft-bg);
+      border: 3px solid var(--green-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .search-bar-xl {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 3px solid var(--green-border);
+      border-radius: var(--radius-lg);
+      padding: 8px 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar-xl input {
+      flex: 1;
+      min-width: 220px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 1.1rem;
+      font-weight: 600;
+      min-height: 46px;
+    }
+
+    .search-bar-xl input:focus {
+      outline: none;
+    }
+
+    .voice-waves {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      background: var(--orange-soft);
+      border: 2px solid var(--orange-signal);
+      border-radius: var(--radius-pill);
+      margin-top: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .voice-waves.listening {
+      display: inline-flex;
+    }
+
+    .wave-bar {
+      width: 5px;
+      height: 18px;
+      background: var(--orange-signal);
+      border-radius: 3px;
+      animation: bounceWave 0.6s infinite alternate;
+    }
+
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; height: 24px; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; height: 14px; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; height: 22px; }
+
+    @keyframes bounceWave {
+      from { transform: scaleY(0.4); }
+      to { transform: scaleY(1.2); }
+    }
+
+    .quick-voice-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .prompt-chip {
+      min-height: 42px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--green-border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .prompt-chip:hover {
+      background: var(--green-neon);
+      color: #0F2B06;
+    }
+
+    .youth-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    .step-group {
+      margin-bottom: 16px;
+    }
+
+    .step-label {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .choice-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--green-border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .choice-btn.selected {
+      background: var(--orange-signal);
+      border-color: var(--orange-signal);
+      color: #FFFFFF;
+    }
+
+    body.high-contrast .choice-btn.selected {
+      color: #000000;
+    }
+
+    /* ==========================================================================
+       8. VISTA 3: PERSONAS DE 40 A 60 AÑOS (REGISTRO, DOBLE VERIFICACIÓN Y VOZ)
+       ========================================================================== */
+    .handsfree-bar {
+      background: var(--green-soft-bg);
+      border: 3px solid var(--green-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .subtitle-banner {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 2px solid var(--orange-signal);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .subtitle-banner.active {
+      display: flex;
+    }
+
+    .senior-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+
+    .status-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .status-option {
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--border-neutral);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .status-option[data-val="EN INICIO"].selected {
+      background: var(--status-blue-bg);
+      border-color: var(--status-blue-border);
+      color: var(--status-blue-text);
+    }
+
+    .status-option[data-val="PENDIENTE"].selected {
+      background: var(--orange-signal);
+      border-color: var(--orange-signal);
+      color: #FFFFFF;
+    }
+
+    body.high-contrast .status-option[data-val="PENDIENTE"].selected {
+      color: #000000;
+    }
+
+    .status-option[data-val="HECHO"].selected {
+      background: var(--green-neon);
+      border-color: var(--green-border);
+      color: #0F2B06;
+    }
+
+    /* Cuadro de Doble Verificación Anti-Errores */
+    .double-check-box {
+      display: none;
+      margin-top: 16px;
+      background: var(--orange-soft);
+      border: 3px solid var(--orange-signal);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .double-check-box.open {
+      display: block;
+    }
+
+    .verify-summary {
+      background: var(--bg-surface);
+      border: 2px solid var(--green-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 12px 0;
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+
+    /* Etiquetas jerárquicas en Bitácora */
+    .badge-state {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-weight: 900;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      display: inline-block;
+    }
+
+    .badge-HECHO {
+      background: var(--green-neon);
+      color: #0F2B06;
+      border: 1.5px solid var(--green-border);
+    }
+
+    .badge-PENDIENTE {
+      background: var(--orange-signal);
+      color: #FFFFFF;
+    }
+
+    body.high-contrast .badge-PENDIENTE {
+      color: #000000;
+    }
+
+    .badge-EN-INICIO {
+      background: var(--status-blue-bg);
+      color: var(--status-blue-text);
+      border: 1.5px solid var(--status-blue-border);
+    }
+
+    .log-item {
+      background: var(--bg-surface);
+      border: 2px solid var(--green-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       9. TOAST DE CONFIRMACIÓN CON OPCIÓN DE DESHACER / RETROCEDER
+       ========================================================================== */
+    .toast-banner {
+      position: fixed;
+      bottom: 84px;
+      left: 18px;
+      z-index: 1200;
+      background: var(--bg-surface);
+      border: 3px solid var(--orange-signal);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100vw - 36px);
+    }
+
+    .toast-banner.show {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       10. DISEÑO RESPONSIVO (ESCRITORIO, TABLET Y MÓVIL)
+       ========================================================================== */
+    @media (max-width: 980px) {
+      body { padding-top: 138px; }
+      .neighbor-messages-grid { grid-template-columns: 1fr; }
+      .split-bottom-grid { grid-template-columns: 1fr; }
+      .youth-grid { grid-template-columns: 1fr; }
+      .senior-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding-top: 175px; }
+      .nav-tab { flex: 1 1 100%; justify-content: center; }
+      .status-selector { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       BARRA DE NAVEGACIÓN SUPERIOR FIJA (VISIBILIDAD DE ESTADO + ACCESIBILIDAD)
+       ======================================================================== -->
+  <header class="topbar" role="banner">
+    <!-- Izquierda: Logo + Indicador de estado del sistema -->
+    <div class="brand-zone">
+      <a href="#inicio" class="brand-logo" onclick="switchView('vecinal'); return false;" aria-label="HuertoComunidad Inicio">
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+          <rect width="42" height="42" rx="12" fill="#76E038" stroke="#163B09" stroke-width="2.5"/>
+          <path d="M21 32V17" stroke="#163B09" stroke-width="3" stroke-linecap="round"/>
+          <path d="M21 22C21 15 28 11 33 12C32 18 27 22 21 22Z" fill="#FFFFFF" stroke="#163B09" stroke-width="2.2"/>
+          <path d="M21 19C21 13 14 10 9 11C10 16 15 19 21 19Z" fill="#FF6B00" stroke="#163B09" stroke-width="2.2"/>
+        </svg>
+        <div>
+          <div class="brand-title">HuertoComunidad</div>
+          <span class="brand-sub" id="systemStatusBadge">● Sistema Sincronizado • 20 Vecinos</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Centro: 3 Pestañas de Segmentos en Naranja Señalético / Blanco -->
+    <nav class="nav-tabs" aria-label="Vistas por segmento de usuario">
+      <button class="nav-tab active" id="tab-vecinal" onclick="switchView('vecinal')" aria-selected="true">
+        <span class="tab-badge">1</span> Asociación Vecinal
+      </button>
+      <button class="nav-tab" id="tab-jovenes" onclick="switchView('jovenes')" aria-selected="false">
+        <span class="tab-badge">2</span> Jóvenes (16-25)
+      </button>
+      <button class="nav-tab" id="tab-adultos" onclick="switchView('adultos')" aria-selected="false">
+        <span class="tab-badge">3</span> Registro y Voz (40-60)
+      </button>
+    </nav>
+
+    <!-- Derecha: Controles Globales de Diseño Inclusivo -->
+    <div class="a11y-controls" role="group" aria-label="Opciones de accesibilidad visual">
+      <button class="btn-a11y" id="btnHighContrast" aria-pressed="false" onclick="toggleHighContrast()" title="Alternar modo de alto contraste">
+        ◐ Alto Contraste: OFF
+      </button>
+      <button class="btn-a11y" id="btnLargeText" aria-pressed="false" onclick="toggleLargeText()" title="Aumentar tamaño de letra">
+        A+ Texto
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ======================================================================
+         VISTA 1: ASOCIACIÓN VECINAL (GRUPO DE 20 PERSONAS EN UN BARRIO)
+         ====================================================================== -->
+    <section id="view-vecinal" class="view-section active" aria-labelledby="title-vecinal">
+      <!-- Arriba: Banner de Alerta / Alarma Human-AI de próxima jornada -->
+      <div class="alarm-banner" role="region" aria-label="Alerta de jornada comunitaria">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span class="alarm-badge">🔔 Alarma IA Vecinal</span>
+          <div>
+            <strong style="font-size:1.05rem;">Próximo turno en 45 min: Riego Sector Sur — Asignado a Sra. Elena (10:00 AM)</strong>
+            <div style="font-size:0.9rem; color:var(--text-muted);">
+              Jornada Comunitaria General: <strong>Sábado 09:00 AM</strong> • <strong>14 de 20 vecinos</strong> disponibles hoy.
+            </div>
+          </div>
+        </div>
+        <button class="btn-orange" onclick="triggerAlarmAck()">✓ Confirmar asistencia a jornada</button>
+      </div>
+
+      <!-- Al Medio (Protagonista pero equilibrado): 3 Cuadros de Texto Grandes con Mensajes Recientes -->
+      <div class="green-frame" style="margin-bottom:18px;">
+        <div class="section-header">
+          <h1 class="section-title" id="title-vecinal">
+            🏘️ Tablón de Mensajes Recientes del Barrio (20 Vecinos)
+          </h1>
+          <span style="font-weight:700; font-size:0.9rem; color:var(--green-dark-text);">
+            Visibilidad clara de remitente y hora exacta
+          </span>
+        </div>
+
+        <div class="neighbor-messages-grid" id="neighborMessagesContainer">
+          <!-- Renderizado dinámico con los 3 mensajes destacados -->
+        </div>
+
+        <!-- Formulario rápido para publicar mensaje vecinal con hora automática -->
+        <form class="compose-bar" onsubmit="addNeighborMessage(event)">
+          <input type="text" id="vecinoNameInput" class="input-field" style="width:190px;" value="Marta G. (Lote 4)" aria-label="Tu nombre o lote" required>
+          <input type="text" id="vecinoMsgInput" class="input-field" style="flex:1; min-width:220px;" placeholder="Escribe un aviso breve para los 20 vecinos..." aria-label="Mensaje para el barrio" required>
+          <button type="submit" class="btn-orange">📩 Publicar Aviso</button>
+        </form>
+      </div>
+
+      <!-- Debajo de los mensajes: Dividido en 2 cuadros iguales -->
+      <div class="split-bottom-grid">
+        <!-- Cuadro Izquierdo: Chat en Vivo + Última Llamada en Vivo -->
+        <div class="green-frame">
+          <div class="section-header">
+            <h2 class="section-title" style="font-size:1.15rem;">
+              <span class="live-pulse" aria-hidden="true"></span> Chat en Vivo y Llamada Grupal
+            </h2>
+            <span class="tag-avail-green">6 en línea ahora</span>
+          </div>
+
+          <p style="font-size:0.92rem; font-weight:700; color:var(--text-muted);">Vecinos conectados ahora mismo:</p>
+          <div class="online-chips" id="onlineNeighborsList">
+            <span class="online-chip">🟢 Carlos M.</span>
+            <span class="online-chip">🟢 Lucía R.</span>
+            <span class="online-chip">🟢 Don Jorge</span>
+            <span class="online-chip">🟢 Sra. Elena</span>
+            <span class="online-chip">🟢 Andrés P.</span>
+            <span class="online-chip">🟢 Tú (Marta G.)</span>
+          </div>
+
+          <div class="last-call-box">
+            <div style="font-weight:800; color:var(--orange-signal); font-size:0.92rem;">📞 ÚLTIMA LLAMADA EN VIVO DEL BARRIO</div>
+            <div style="font-weight:700; margin-top:4px;">"Coordinación de semillas de otoño y compostaje"</div>
+            <div style="font-size:0.86rem; color:var(--text-muted); margin-top:2px;">Finalizó hace 18 min • Participaron 11 vecinos • Resumen guardado</div>
+          </div>
+
+          <div id="liveChatFeed" class="white-card" style="margin-bottom:12px; max-height:140px; overflow-y:auto;">
+            <div style="font-size:0.9rem; margin-bottom:6px;"><strong>Carlos M. (09:12):</strong> Ya dejé las regaderas limpias junto al portón.</div>
+            <div style="font-size:0.9rem;"><strong>Sra. Elena (09:14):</strong> ¡Gracias Carlos! En un rato bajo para el riego.</div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="liveChatInput" class="input-field" style="flex:1; min-width:160px;" placeholder="Mensaje rápido al chat en vivo..." aria-label="Mensaje al chat en vivo">
+            <button type="button" class="btn-orange" onclick="sendLiveChat()">Enviar</button>
+            <button type="button" class="btn-green" id="btnJoinCall" onclick="toggleLiveCall()">🎙️ Unirse a Sala Voz</button>
+          </div>
+        </div>
+
+        <!-- Cuadro Derecho: Horarios Disponibles Registrados con Etiquetas de Color -->
+        <div class="green-frame">
+          <div class="section-header">
+            <h2 class="section-title" style="font-size:1.15rem;">
+              📅 Horarios Disponibles (20 Vecinos)
+            </h2>
+            <button type="button" class="btn-orange" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="toggleAddSchedule()">
+              + Registrar mi horario
+            </button>
+          </div>
+
+          <!-- Formulario desplegable para añadir disponibilidad -->
+          <div id="addScheduleForm" class="white-card" style="display:none; margin-bottom:12px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="schedDay" class="input-field" aria-label="Día de la semana">
+                <option value="Sábado">Sábado</option>
+                <option value="Domingo">Domingo</option>
+                <option value="Lunes">Lunes</option>
+                <option value="Miércoles">Miércoles</option>
+              </select>
+              <input type="text" id="schedHours" class="input-field" style="flex:1;" placeholder="Ej. 08:30 - 10:30 AM" aria-label="Rango horario">
+              <select id="schedStatus" class="input-field" aria-label="Estado de disponibilidad">
+                <option value="green">Disponible</option>
+                <option value="orange">Turno Asignado</option>
+                <option value="gray">No disponible</option>
+              </select>
+              <button type="button" class="btn-green" onclick="saveNeighborSchedule()">Guardar</button>
+            </div>
+          </div>
+
+          <!-- Filtro rápido por día -->
+          <div class="day-filters" role="group" aria-label="Filtrar horarios por día">
+            <button class="day-pill active" onclick="filterSchedule('TODOS', this)">Todos</button>
+            <button class="day-pill" onclick="filterSchedule('Sábado', this)">Sábado</button>
+            <button class="day-pill" onclick="filterSchedule('Domingo', this)">Domingo</button>
+            <button class="day-pill" onclick="filterSchedule('Lunes', this)">Lunes</button>
+            <button class="day-pill" onclick="filterSchedule('Miércoles', this)">Miércoles</button>
+          </div>
+
+          <div class="schedule-list" id="scheduleListContainer">
+            <!-- Horarios etiquetados por colores -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie de Privacidad y Seguridad de Datos Personales del Grupo -->
+      <div class="white-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <strong>🔒 Privacidad y Seguridad de Datos Vecinales (20 miembros verificados):</strong>
+          <span style="font-size:0.9rem; color:var(--text-muted);"> Tu teléfono y dirección exacta están ocultos por defecto para evitar exposición externa.</span>
+        </div>
+        <button class="btn-outline" id="btnPrivacyToggle" onclick="togglePrivacyMode()">
+          🛡️ Teléfono: Oculto (Solo Alias y Lote)
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 2: JÓVENES CULTIVADORES (16 A 25 AÑOS)
+         ====================================================================== -->
+    <section id="view-jovenes" class="view-section" aria-labelledby="title-jovenes">
+      <!-- Arriba: Buscador Libre con Lupa Grande y Dictado por Voz -->
+      <div class="voice-search-hero">
+        <div class="section-header" style="margin-bottom:6px;">
+          <h1 class="section-title" id="title-jovenes">
+            🌱 Explorador Rápido y Guía de Primer Cultivo
+          </h1>
+          <span class="tag-avail-green">Búsqueda por Voz o Texto</span>
+        </div>
+        <p style="font-size:0.96rem; color:var(--text-muted);">
+          Pregunta por voz o escribe cualquier duda sobre plagas, riego o tipos de planta, o usa el diagnóstico rápido de 3 toques abajo.
+        </p>
+
+        <div class="search-bar-xl">
+          <!-- Ícono Lupa SVG grande -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#163B09" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="youthSearchInput" placeholder="Ej. ¿Por qué mi albahaca tiene hojas amarillas? o busca 'tomate cherry'..." aria-label="Buscar dudas de plantas o cultivos" oninput="searchPlantKnowledge(this.value)">
+          <button type="button" class="btn-orange" id="btnYouthVoice" onclick="startYouthVoiceSearch()">
+            🎙️ Hablar / Dictado por Voz
+          </button>
+          <button type="button" class="btn-green" onclick="searchPlantKnowledge(document.getElementById('youthSearchInput').value)">
+            Buscar
+          </button>
+        </div>
+
+        <!-- Ondas animadas de escucha por voz -->
+        <div class="voice-waves" id="youthVoiceWaves" aria-live="polite">
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span id="youthVoiceStatusText">Escuchando tu consulta... habla ahora</span>
+        </div>
+
+        <!-- Consultas rápidas de un toque (simulaciones de voz frecuentes) -->
+        <div class="quick-voice-prompts">
+          <span style="font-size:0.85rem; font-weight:800; align-self:center;">Consultas rápidas:</span>
+          <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('Mi albahaca tiene hojas amarillas')">🗣️ "Hojas amarillas en albahaca"</button>
+          <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('¿Qué plantar en balcón con poco sol?')">🗣️ "Balcón con poco sol"</button>
+          <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('¿Cada cuánto riego suculentas o cactus?')">🗣️ "Riego de suculentas"</button>
+          <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('Tomate cherry en maceta')">🗣️ "Tomate cherry en maceta"</button>
+        </div>
+
+        <!-- Resultado dinámico de búsqueda libre / voz -->
+        <div id="youthSearchResult" class="white-card" style="margin-top:14px; display:none;"></div>
+      </div>
+
+      <!-- Centro: Diagnóstico de 3 pasos con botones breves (cero redacción obligatoria) + Recomendación -->
+      <div class="youth-grid">
+        <div class="green-frame">
+          <h2 class="section-title" style="font-size:1.15rem; margin-bottom:6px;">
+            ⚡ Paso Previo: Configura tu entorno en 3 clics (sin escribir)
+          </h2>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
+            Responde estas 3 preguntas rápidas tocando los botones para adaptar tu primer cultivo a tu espacio y tiempo real:
+          </p>
+
+          <div class="step-group">
+            <span class="step-label">1. ¿Dónde vas a poner tu planta?</span>
+            <div class="choice-pills" data-step="space">
+              <button type="button" class="choice-btn selected" onclick="selectYouthOption('space', 'balcon', this)">🏢 Balcón / Ventana</button>
+              <button type="button" class="choice-btn" onclick="selectYouthOption('space', 'interior', this)">🛏️ Interior con luz</button>
+              <button type="button" class="choice-btn" onclick="selectYouthOption('space', 'patio', this)">☀️ Patio / Azotea</button>
+            </div>
+          </div>
+
+          <div class="step-group">
+            <span class="step-label">2. ¿Cuánta luz directa recibe al día?</span>
+            <div class="choice-pills" data-step="sun">
+              <button type="button" class="choice-btn selected" onclick="selectYouthOption('sun', 'medio', this)">⛅ Sol medio (3-5h)</button>
+              <button type="button" class="choice-btn" onclick="selectYouthOption('sun', 'alto', this)">🔥 Mucho sol (6h+)</button>
+              <button type="button" class="choice-btn" onclick="selectYouthOption('sun', 'bajo', this)">☁️ Sombra / Poca luz</button>
+            </div>
+          </div>
+
+          <div class="step-group" style="margin-bottom:0;">
+            <span class="step-label">3. ¿Cuánto tiempo tienes para cuidarla?</span>
+            <div class="choice-pills" data-step="time">
+              <button type="button" class="choice-btn selected" onclick="selectYouthOption('time', 'poco', this)">⏱️ 5 min cada 2 días</button>
+              <button type="button" class="choice-btn" onclick="selectYouthOption('time', 'diario', this)">💧 10 min diarios</button>
+              <button type="button" class="choice-btn" onclick="selectYouthOption('time', 'finde', this)">📅 Solo fines de semana</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultado personalizado: Mi Primer Cultivo + Hábitos para que dure -->
+        <div class="green-frame" id="youthRecommendationCard">
+          <!-- Renderizado dinámico según botones -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 3: PERSONAS DE 40 A 60 AÑOS (REGISTRO, DOBLE VERIFICACIÓN Y VOZ)
+         ====================================================================== -->
+    <section id="view-adultos" class="view-section" aria-labelledby="title-adultos">
+      <!-- Arriba: Barra de Modo Manos Libres (Para cuando las manos están con tierra o agua) -->
+      <div class="handsfree-bar" role="region" aria-label="Asistente IA Manos Libres">
+        <div>
+          <h1 class="section-title" id="title-adultos" style="font-size:1.25rem;">
+            🧤 Modo Manos Libres y Registro Verificado (40-60 años)
+          </h1>
+          <p style="font-size:0.92rem; color:var(--text-muted);">
+            Si tienes las manos con tierra o agua, escucha los mensajes pendientes o dicta tu actividad sin tocar la pantalla.
+          </p>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-orange" onclick="readPendingAloud()">
+            🔊 Escuchar Pendientes y Mensajes
+          </button>
+          <button type="button" class="btn-green" onclick="dictateSeniorActivity()">
+            🎙️ Dictar Actividad sin Manos
+          </button>
+          <button type="button" class="btn-outline" id="btnUndoGlobal" onclick="undoLastAction()" disabled>
+            ↩️ Retroceder / Deshacer
+          </button>
+        </div>
+
+        <!-- Subtítulos sincronizados en vivo cuando habla la IA -->
+        <div class="subtitle-banner" id="ttsSubtitleBanner" aria-live="assertive">
+          <span id="ttsSubtitleText">🔊 Leyendo en voz alta...</span>
+          <button type="button" class="btn-orange" style="min-height:38px; padding:4px 12px;" onclick="stopSpeech()">⏹ Detener Voz</button>
+        </div>
+      </div>
+
+      <div class="senior-grid">
+        <!-- Centro-Izquierda: Formulario de Registro con Doble Verificación Anti-Errores -->
+        <div class="green-frame">
+          <h2 class="section-title" style="font-size:1.15rem; margin-bottom:12px;">
+            ✍️ 1. Registrar Mi Actividad (Evita que otro vecino la repita)
+          </h2>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <label for="seniorAuthor" style="font-weight:800; display:block; margin-bottom:4px;">Tu Nombre:</label>
+              <input type="text" id="seniorAuthor" class="input-field" style="width:100%;" value="Roberto Díaz">
+            </div>
+
+            <div>
+              <label for="seniorTask" style="font-weight:800; display:block; margin-bottom:4px;">Actividad realizada o por hacer:</label>
+              <select id="seniorTask" class="input-field" style="width:100%;">
+                <option value="Riego de bancales de tomate y lechuga">Riego de bancales de tomate y lechuga</option>
+                <option value="Volteo de compostera central">Volteo de compostera central</option>
+                <option value="Poda de hojas secas y tutores">Poda de hojas secas y tutores</option>
+                <option value="Aplicación de biofertilizante orgánico">Aplicación de biofertilizante orgánico</option>
+                <option value="Cosecha de hierbas aromáticas">Cosecha de hierbas aromáticas</option>
+              </select>
+            </div>
+
+            <div>
+              <span style="font-weight:800; display:block;">Estado de la tarea (Jerarquía clara):</span>
+              <div class="status-selector" role="radiogroup" aria-label="Seleccionar estado de la actividad">
+                <button type="button" class="status-option" data-val="EN INICIO" onclick="selectSeniorStatus('EN INICIO', this)">🔵 EN INICIO</button>
+                <button type="button" class="status-option" data-val="PENDIENTE" onclick="selectSeniorStatus('PENDIENTE', this)">🟠 PENDIENTE</button>
+                <button type="button" class="status-option selected" data-val="HECHO" onclick="selectSeniorStatus('HECHO', this)">🟢 HECHO</button>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <label for="seniorDate" style="font-weight:800; display:block; margin-bottom:4px;">Fecha exacta:</label>
+                <input type="date" id="seniorDate" class="input-field" style="width:100%;">
+              </div>
+              <div>
+                <label for="seniorTime" style="font-weight:800; display:block; margin-bottom:4px;">Hora exacta:</label>
+                <input type="time" id="seniorTime" class="input-field" style="width:100%;">
+              </div>
+            </div>
+
+            <div>
+              <label for="seniorNotes" style="font-weight:800; display:block; margin-bottom:4px;">Observación breve (opcional o dictada por voz):</label>
+              <input type="text" id="seniorNotes" class="input-field" style="width:100%;" placeholder="Ej. Se regó 15 minutos, tierra húmeda">
+            </div>
+
+            <button type="button" class="btn-orange" style="width:100%; font-size:1.05rem;" onclick="openDoubleVerification()">
+              🔍 Revisar y Verificar Datos Antes de Enviar
+            </button>
+          </div>
+
+          <!-- PANEL DE DOBLE VERIFICACIÓN OBLIGATORIA -->
+          <div class="double-check-box" id="doubleCheckPanel" role="alertdialog" aria-labelledby="verifyHeading">
+            <h3 id="verifyHeading" style="font-size:1.1rem; font-weight:900; color:var(--orange-signal);">
+              ⚠️ DOBLE VERIFICACIÓN: Revisa antes de publicar
+            </h3>
+            <p style="font-size:0.92rem; margin-top:4px;">
+              Confirma que la fecha, hora y estado son correctos para que ningún vecino repita ni cometa un error por un dato mal tipeado:
+            </p>
+            <div class="verify-summary" id="verifySummaryText"></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn-green" style="flex:1;" onclick="confirmAndSaveSeniorLog()">
+                ✅ Sí, todo es correcto (Guardar)
+              </button>
+              <button type="button" class="btn-outline" onclick="closeDoubleVerification()">
+                ✏️ Corregir dato
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Centro-Derecha: Bitácora Compartida y Evolución Cronológica -->
+        <div class="green-frame">
+          <div class="section-header">
+            <h2 class="section-title" style="font-size:1.15rem;">
+              📋 2. Evolución y Registro Compartido (Fecha y Hora)
+            </h2>
+            <div class="day-filters" style="margin-bottom:0;">
+              <button class="day-pill active" onclick="filterSeniorLogs('TODOS', this)">Todos</button>
+              <button class="day-pill" onclick="filterSeniorLogs('HECHO', this)">🟢 Hechos</button>
+              <button class="day-pill" onclick="filterSeniorLogs('PENDIENTE', this)">🟠 Pendientes</button>
+              <button class="day-pill" onclick="filterSeniorLogs('EN INICIO', this)">🔵 En Inicio</button>
+            </div>
+          </div>
+
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+            Consulta lo que ya hicieron otros vecinos hoy o retrocede cualquier registro equivocado con el botón <strong>"↩️ Retroceder"</strong>.
+          </p>
+
+          <div id="seniorLogsContainer">
+            <!-- Registros renderizados dinámicamente -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       TOAST DE CONFIRMACIÓN CON DESHACER (CONTROL DEL USUARIO HCI)
+       ======================================================================== -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite">
+    <span id="toastMessage" style="font-weight:700;">Acción realizada</span>
+    <button type="button" class="btn-orange" id="toastUndoBtn" style="min-height:38px; padding:4px 12px; font-size:0.85rem; display:none;" onclick="undoLastAction()">
+      ↩️ Deshacer
+    </button>
+    <button type="button" class="btn-outline" style="min-height:38px; padding:4px 10px; font-size:0.85rem;" onclick="hideToast()">✕</button>
+  </div>
+
+  <!-- ========================================================================
+       ASISTENTE IA INDEPENDIENTE (SE ENCIENDE/APAGA SIN OPACAR LA PANTALLA)
+       ======================================================================== -->
+  <aside class="ai-dock" aria-label="Asistente Inteligente HuertoIA">
+    <div class="ai-drawer" id="aiDrawer">
+      <div class="ai-drawer-header">
+        <div style="font-weight:800; display:flex; align-items:center;">
+          <span class="ai-status-dot" id="aiDrawerDot"></span>
+          <span id="aiDrawerTitle">Asistente HuertoIA (Activo)</span>
+        </div>
+        <button type="button" class="btn-outline" style="min-height:34px; padding:2px 10px;" onclick="toggleAiDrawer()">✕</button>
+      </div>
+      <div id="aiDrawerBody" style="font-size:0.92rem; line-height:1.45;">
+        <p style="margin-bottom:10px;">
+          Estoy activo en modo discreto sin bloquear tu pantalla. ¿En qué te ayudo ahora?
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn-green" style="width:100%; justify-content:flex-start;" onclick="aiQuickAction('resumen')">
+            📊 Resumir pendientes y turnos de hoy
+          </button>
+          <button type="button" class="btn-orange" style="width:100%; justify-content:flex-start;" onclick="readPendingAloud()">
+            🔊 Leer mensajes y tareas en voz alta
+          </button>
+          <button type="button" class="btn-outline" style="width:100%; justify-content:flex-start;" onclick="aiQuickAction('dictar')">
+            🎙️ Dictar actividad por voz
+          </button>
+        </div>
+        <div id="aiQuickResponse" style="margin-top:10px; padding:10px; background:var(--green-soft-bg); border-radius:10px; display:none; font-weight:600;"></div>
+      </div>
+    </div>
+
+    <div class="ai-pill-bar">
+      <button type="button" class="ai-main-trigger" id="aiMainTrigger" onclick="toggleAiDrawer()">
+        🤖 Ayuda IA
+      </button>
+      <button type="button" class="ai-power-switch" id="aiPowerSwitch" onclick="toggleAiPower()" aria-pressed="true">
+        ON
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    /* ==========================================================================
+       ESTADO CENTRAL DE LA APLICACIÓN (MEMORIA Y HISTORIAL PARA DESHACER)
+       ========================================================================== */
+    const appState = {
+      currentView: 'vecinal',
+      aiEnabled: true,
+      aiDrawerOpen: false,
+      privacyHidden: true,
+      inLiveCall: false,
+      scheduleFilter: 'TODOS',
+      seniorFilter: 'TODOS',
+      selectedSeniorStatus: 'HECHO',
+      undoStack: [],
+
+      /* Vista 1: 3 mensajes destacados de vecinos con hora exacta */
+      neighborMessages: [
+        {
+          id: 1,
+          author: 'Carlos M. (Lote 2)',
+          time: '08:15 AM',
+          text: 'Buenos días vecinos. Revisé la bomba de riego y ya tiene presión normal para el turno de la mañana.'
+        },
+        {
+          id: 2,
+          author: 'Lucía R. (Lote 9)',
+          time: '08:42 AM',
+          text: 'Traje 15 plantines de albahaca y caléndula para bordear los bancales. Están en la mesa de sombra.'
+        },
+        {
+          id: 3,
+          author: 'Don Jorge (Lote 14)',
+          time: '09:05 AM',
+          text: 'Recuerden cerrar bien el saco de humus después de usarlo para que no entre humedad.'
+        }
+      ],
+
+      /* Vista 1: Horarios disponibles de vecinos etiquetados por color */
+      schedules: [
+        { neighbor: 'Sra. Elena (Lote 1)', phone: '+51 987-112-301', day: 'Sábado', hours: '09:30 - 11:00 AM', status: 'orange', label: 'Turno Asignado' },
+        { neighbor: 'Carlos M. (Lote 2)', phone: '+51 987-112-302', day: 'Sábado', hours: '08:00 - 12:00 PM', status: 'green', label: 'Disponible' },
+        { neighbor: 'Lucía R. (Lote 9)', phone: '+51 987-112-309', day: 'Domingo', hours: '09:00 - 11:30 AM', status: 'green', label: 'Disponible' },
+        { neighbor: 'Don Jorge (Lote 14)', phone: '+51 987-112-314', day: 'Lunes', hours: '04:30 - 06:00 PM', status: 'green', label: 'Disponible' },
+        { neighbor: 'Andrés P. (Lote 7)', phone: '+51 987-112-307', day: 'Miércoles', hours: 'Todo el día', status: 'gray', label: 'No disponible' },
+        { neighbor: 'Rosa V. (Lote 18)', phone: '+51 987-112-318', day: 'Domingo', hours: '04:00 - 06:00 PM', status: 'orange', label: 'Turno Asignado' }
+      ],
+
+      /* Vista 2: Preferencias de jóvenes cultivadores */
+      youthChoices: {
+        space: 'balcon',
+        sun: 'medio',
+        time: 'poco'
+      },
+
+      /* Vista 3: Bitácora compartida con estados jerárquicos y trazabilidad */
+      seniorLogs: [
+        {
+          id: 101,
+          author: 'Sra. Elena',
+          task: 'Riego de bancales de tomate y lechuga',
+          status: 'HECHO',
+          date: '2026-12-12',
+          time: '08:30',
+          notes: 'Sector A y B regados completos. No volver a regar hoy.'
+        },
+        {
+          id: 102,
+          author: 'Don Jorge',
+          task: 'Volteo de compostera central',
+          status: 'EN INICIO',
+          date: '2026-12-12',
+          time: '09:10',
+          notes: 'Iniciando aireación del cajón 1, falta humedad.'
+        },
+        {
+          id: 103,
+          author: 'Pendiente de turno',
+          task: 'Poda de hojas secas y tutores',
+          status: 'PENDIENTE',
+          date: '2026-12-12',
+          time: '11:00',
+          notes: 'Prioridad en tomates cherry del bancal norte.'
+        }
+      ]
+    };
+
+    /* ==========================================================================
+       INICIALIZACIÓN Y FECHA/HORA ACTUAL
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0];
+      const timeStr = now.toTimeString().slice(0, 5);
+      document.getElementById('seniorDate').value = dateStr;
+      document.getElementById('seniorTime').value = timeStr;
+
+      renderNeighborMessages();
+      renderSchedules();
+      updateYouthRecommendation();
+      renderSeniorLogs();
+    });
+
+    /* ==========================================================================
+       NAVEGACIÓN ENTRE LAS 3 VISTAS Y ACCESIBILIDAD GLOBAL
+       ========================================================================== */
+    function switchView(viewKey) {
+      appState.currentView = viewKey;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+        tab.setAttribute('aria-selected', 'false');
+      });
+
+      document.getElementById('view-' + viewKey).classList.add('active');
+      const activeTab = document.getElementById('tab-' + viewKey);
+      activeTab.classList.add('active');
+      activeTab.setAttribute('aria-selected', 'true');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleHighContrast() {
+      const isHC = document.body.classList.toggle('high-contrast');
+      const btn = document.getElementById('btnHighContrast');
+      btn.setAttribute('aria-pressed', String(isHC));
+      btn.textContent = isHC ? '◐ Alto Contraste: ON' : '◐ Alto Contraste: OFF';
+      showToast(isHC ? 'Modo Alto Contraste activado para máxima legibilidad.' : 'Modo de color estándar 60-30-10 restaurado.');
+    }
+
+    function toggleLargeText() {
+      const isLarge = document.body.classList.toggle('large-text');
+      const btn = document.getElementById('btnLargeText');
+      btn.setAttribute('aria-pressed', String(isLarge));
+      btn.textContent = isLarge ? 'A- Normal' : 'A+ Texto';
+      showToast(isLarge ? 'Tamaño de letra ampliado.' : 'Tamaño de letra estándar.');
+    }
+
+    /* ==========================================================================
+       ASISTENTE IA INDEPENDIENTE (ENCENDER / APAGAR SIN OPACAR PANTALLA)
+       ========================================================================== */
+    function toggleAiPower() {
+      appState.aiEnabled = !appState.aiEnabled;
+      const powerBtn = document.getElementById('aiPowerSwitch');
+      const triggerBtn = document.getElementById('aiMainTrigger');
+      const dot = document.getElementById('aiDrawerDot');
+      const title = document.getElementById('aiDrawerTitle');
+
+      if (appState.aiEnabled) {
+        powerBtn.textContent = 'ON';
+        powerBtn.classList.remove('is-off');
+        powerBtn.setAttribute('aria-pressed', 'true');
+        triggerBtn.classList.remove('off');
+        triggerBtn.innerHTML = '🤖 Ayuda IA';
+        dot.classList.remove('off');
+        title.textContent = 'Asistente HuertoIA (Activo)';
+        showToast('Asistente IA encendido y listo.');
+      } else {
+        powerBtn.textContent = 'OFF';
+        powerBtn.classList.add('is-off');
+        powerBtn.setAttribute('aria-pressed', 'false');
+        triggerBtn.classList.add('off');
+        triggerBtn.innerHTML = '🤖 IA Apagada';
+        dot.classList.add('off');
+        title.textContent = 'Asistente HuertoIA (Apagado)';
+        document.getElementById('aiDrawer').classList.remove('open');
+        appState.aiDrawerOpen = false;
+        stopSpeech();
+        showToast('Asistente IA apagado por completo.');
+      }
+    }
+
+    function toggleAiDrawer() {
+      if (!appState.aiEnabled) {
+        showToast('El Asistente IA está apagado. Pulsa "OFF" para encenderlo.');
+        return;
+      }
+      appState.aiDrawerOpen = !appState.aiDrawerOpen;
+      document.getElementById('aiDrawer').classList.toggle('open', appState.aiDrawerOpen);
+    }
+
+    function aiQuickAction(type) {
+      const box = document.getElementById('aiQuickResponse');
+      box.style.display = 'block';
+      if (type === 'resumen') {
+        const pending = appState.seniorLogs.filter(l => l.status === 'PENDIENTE').length;
+        const done = appState.seniorLogs.filter(l => l.status === 'HECHO').length;
+        box.textContent = `Hoy hay ${done} tarea(s) HECHAS (no repetir) y ${pending} PENDIENTE(S). Próximo turno: Sra. Elena a las 10:00 AM.`;
+      } else if (type === 'dictar') {
+        switchView('adultos');
+        dictateSeniorActivity();
+      }
+    }
+
+    /* ==========================================================================
+       LÓGICA VISTA 1: ASOCIACIÓN VECINAL (20 VECINOS)
+       ========================================================================== */
+    function renderNeighborMessages() {
+      const container = document.getElementById('neighborMessagesContainer');
+      const latestThree = appState.neighborMessages.slice(0, 3);
+      container.innerHTML = latestThree.map(msg => `
+        <article class="neighbor-msg-card">
+          <div class="msg-header">
+            <span class="msg-author">👤 ${escapeHTML(msg.author)}</span>
+            <span class="msg-time">🕒 ${escapeHTML(msg.time)}</span>
+          </div>
+          <p class="msg-body">${escapeHTML(msg.text)}</p>
+        </article>
+      `).join('');
+    }
+
+    function addNeighborMessage(e) {
+      e.preventDefault();
+      const author = document.getElementById('vecinoNameInput').value.trim() || 'Vecino';
+      const text = document.getElementById('vecinoMsgInput').value.trim();
+      if (!text) return;
+
+      const prevState = JSON.parse(JSON.stringify(appState.neighborMessages));
+      pushUndo('Publicación de mensaje vecinal', () => {
+        appState.neighborMessages = prevState;
+        renderNeighborMessages();
+      });
+
+      const now = new Date();
+      const timeFormatted = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      appState.neighborMessages.unshift({
+        id: Date.now(),
+        author,
+        time: timeFormatted,
+        text
+      });
+
+      document.getElementById('vecinoMsgInput').value = '';
+      renderNeighborMessages();
+      showToast('Aviso publicado en el tablón de los 20 vecinos.', true);
+    }
+
+    function sendLiveChat() {
+      const input = document.getElementById('liveChatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const feed = document.getElementById('liveChatFeed');
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const row = document.createElement('div');
+      row.style.fontSize = '0.9rem';
+      row.style.marginTop = '6px';
+      row.innerHTML = `<strong>Tú (${now}):</strong> ${escapeHTML(val)}`;
+      feed.appendChild(row);
+      feed.scrollTop = feed.scrollHeight;
+      input.value = '';
+    }
+
+    function toggleLiveCall() {
+      appState.inLiveCall = !appState.inLiveCall;
+      const btn = document.getElementById('btnJoinCall');
+      if (appState.inLiveCall) {
+        btn.textContent = '🔴 Salir de Sala Voz (En vivo)';
+        btn.className = 'btn-orange';
+        showToast('Te uniste a la sala de audio grupal del huerto.');
+      } else {
+        btn.textContent = '🎙️ Unirse a Sala Voz';
+        btn.className = 'btn-green';
+        showToast('Saliste de la sala de audio.');
+      }
+    }
+
+    function toggleAddSchedule() {
+      const form = document.getElementById('addScheduleForm');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function saveNeighborSchedule() {
+      const day = document.getElementById('schedDay').value;
+      const hours = document.getElementById('schedHours').value.trim() || '10:00 - 11:30 AM';
+      const status = document.getElementById('schedStatus').value;
+      const labelMap = { green: 'Disponible', orange: 'Turno Asignado', gray: 'No disponible' };
+
+      const prev = JSON.parse(JSON.stringify(appState.schedules));
+      pushUndo('Registro de horario disponible', () => {
+        appState.schedules = prev;
+        renderSchedules();
+      });
+
+      appState.schedules.unshift({
+        neighbor: 'Marta G. (Lote 4)',
+        phone: '+51 987-112-304',
+        day,
+        hours,
+        status,
+        label: labelMap[status]
+      });
+
+      document.getElementById('addScheduleForm').style.display = 'none';
+      renderSchedules();
+      showToast('Tu horario ya es visible para todos los vecinos.', true);
+    }
+
+    function filterSchedule(day, btn) {
+      appState.scheduleFilter = day;
+      document.querySelectorAll('#view-vecinal .day-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderSchedules();
+    }
+
+    function renderSchedules() {
+      const container = document.getElementById('scheduleListContainer');
+      const filtered = appState.scheduleFilter === 'TODOS'
+        ? appState.schedules
+        : appState.schedules.filter(s => s.day === appState.scheduleFilter);
+
+      container.innerHTML = filtered.map(item => `
+        <div class="schedule-row">
+          <div>
+            <strong>${escapeHTML(item.neighbor)}</strong>
+            <div style="font-size:0.86rem; color:var(--text-muted);">
+              📅 ${escapeHTML(item.day)} • ⏰ ${escapeHTML(item.hours)}
+              ${!appState.privacyHidden ? ` • 📞 ${escapeHTML(item.phone)}` : ''}
+            </div>
+          </div>
+          <span class="tag-avail-${item.status}">${escapeHTML(item.label)}</span>
+        </div>
+      `).join('');
+    }
+
+    function togglePrivacyMode() {
+      appState.privacyHidden = !appState.privacyHidden;
+      const btn = document.getElementById('btnPrivacyToggle');
+      btn.textContent = appState.privacyHidden
+        ? '🛡️ Teléfono: Oculto (Solo Alias y Lote)'
+        : '🔓 Teléfono: Visible para los 20 vecinos';
+      renderSchedules();
+      showToast(appState.privacyHidden ? 'Datos personales protegidos.' : 'Teléfonos visibles solo para miembros verificados.');
+    }
+
+    function triggerAlarmAck() {
+      showToast('Asistencia confirmada para la jornada del Sábado 09:00 AM.');
+    }
+
+    /* ==========================================================================
+       LÓGICA VISTA 2: JÓVENES CULTIVADORES (VOZ + DIAGNÓSTICO DE 3 CLICS)
+       ========================================================================== */
+    const plantDatabase = [
+      {
+        keywords: ['albahaca', 'amarilla', 'amarillas', 'hojas'],
+        title: '🌿 Diagnóstico: Albahaca con hojas amarillas',
+        answer: 'Causa más común: exceso de agua o maceta sin drenaje. Solución: deja secar los primeros 2 cm de tierra antes de volver a regar, asegúrate de que la maceta tenga agujeros abajo y dale al menos 4 horas de sol suave.'
+      },
+      {
+        keywords: ['balcon', 'poco sol', 'sombra', 'interior'],
+        title: '🪴 Mejores cultivos para balcón con poco sol',
+        answer: 'Ideal empezar con Menta, Hierbabuena, Lechuga hoja de roble, Espinaca o Pothos. Requieren poca luz directa y resisten muy bien en macetas medianas.'
+      },
+      {
+        keywords: ['suculenta', 'suculentas', 'cactus', 'riego'],
+        title: '🌵 Guía rápida de Suculentas y Cactus',
+        answer: 'Riega solo cada 10 a 14 días cuando el sustrato esté 100% seco. Nunca mojes las hojas directamente y colócala cerca de una ventana muy luminosa.'
+      },
+      {
+        keywords: ['tomate', 'cherry', 'maceta'],
+        title: '🍅 Tomate Cherry en maceta para principiantes',
+        answer: 'Usa una maceta de al menos 15 litros de profundidad, coloca un palo tutor desde el inicio, dale 6 horas de sol y riega en la base sin mojar las hojas para evitar hongos.'
+      }
+    ];
+
+    function searchPlantKnowledge(query) {
+      const q = (query || '').toLowerCase().trim();
+      const resBox = document.getElementById('youthSearchResult');
+      if (!q) {
+        resBox.style.display = 'none';
+        return;
+      }
+
+      const match = plantDatabase.find(item => item.keywords.some(k => q.includes(k)));
+      resBox.style.display = 'block';
+      if (match) {
+        resBox.innerHTML = `
+          <div style="font-weight:800; font-size:1.05rem; color:var(--green-dark-text); margin-bottom:6px;">${match.title}</div>
+          <p style="font-size:0.96rem;">${match.answer}</p>
+        `;
+      } else {
+        resBox.innerHTML = `
+          <div style="font-weight:800; font-size:1.02rem; color:var(--orange-signal); margin-bottom:6px;">🔎 Guía general para "${escapeHTML(query)}"</div>
+          <p style="font-size:0.95rem;">1) Verifica drenaje en la base de la maceta. 2) Toca la tierra con el dedo: si sale limpia, necesita agua; si sale húmeda, espera 1 día. 3) Consulta en el huerto comunitario con Don Jorge o Lucía R. para esquejes sanos.</p>
+        `;
+      }
+    }
+
+    function simulateVoiceQuery(phrase) {
+      document.getElementById('youthSearchInput').value = phrase;
+      searchPlantKnowledge(phrase);
+      showToast('Consulta cargada en el buscador.');
+    }
+
+    function startYouthVoiceSearch() {
+      const waves = document.getElementById('youthVoiceWaves');
+      const statusText = document.getElementById('youthVoiceStatusText');
+      waves.classList.add('listening');
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'es-ES';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          document.getElementById('youthSearchInput').value = transcript;
+          searchPlantKnowledge(transcript);
+          waves.classList.remove('listening');
+        };
+
+        recognition.onerror = () => {
+          statusText.textContent = 'Simulando micrófono: "Mi albahaca tiene hojas amarillas"';
+          setTimeout(() => {
+            waves.classList.remove('listening');
+            simulateVoiceQuery('Mi albahaca tiene hojas amarillas');
+          }, 1200);
+        };
+
+        recognition.onend = () => {
+          waves.classList.remove('listening');
+        };
+
+        recognition.start();
+      } else {
+        statusText.textContent = 'Escuchando simulación de voz...';
+        setTimeout(() => {
+          waves.classList.remove('listening');
+          simulateVoiceQuery('¿Qué plantar en balcón con poco sol?');
+        }, 1300);
+      }
+    }
+
+    function selectYouthOption(step, value, btn) {
+      appState.youthChoices[step] = value;
+      btn.parentElement.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateYouthRecommendation();
+    }
+
+    function updateYouthRecommendation() {
+      const { space, sun, time } = appState.youthChoices;
+      let plant = '🌿 Menta y Albahaca Genovesa';
+      let why = 'Crecen rápido, huelen increíble y te avisan doblando un poquito sus hojas cuando piden agua.';
+      let habits = [
+        'Toca la tierra cada 2 días antes de regar (cero riego por costumbre).',
+        'Corta las puntas superiores cada 2 semanas para que crezca frondosa y dure más de 8 meses.',
+        'Usa maceta con plato drenante para no encharcar raíces.'
+      ];
+
+      if (sun === 'alto' && space === 'patio') {
+        plant = '🍅 Tomate Cherry + Caléndula';
+        why = 'Aprovechan el sol directo (6h+) y producen frutos constantes en 60 días.';
+        habits = [
+          'Riega temprano en la mañana o al atardecer, nunca a pleno sol.',
+          'Amarra el tallo principal a una varilla de bambú.',
+          'Añade 2 puñados de compost del huerto cada 15 días.'
+        ];
+      } else if (sun === 'bajo' || time === 'finde') {
+        plant = '🪴 Sansevieria (Lengua de Suegra) o Pothos';
+        why = 'Prácticamente indestructibles: toleran poca luz y solo necesitan agua 1 vez por semana.';
+        habits = [
+          'Limpia el polvo de sus hojas con un paño húmedo una vez al mes.',
+          'Evita el exceso de agua en invierno.',
+          'Mantenla lejos de corrientes de aire muy frío.'
+        ];
+      }
+
+      document.getElementById('youthRecommendationCard').innerHTML = `
+        <span class="alarm-badge" style="margin-bottom:8px; display:inline-block;">✨ Tu Cultivo Ideal Recomendado</span>
+        <h2 style="font-size:1.25rem; font-weight:900; margin-bottom:6px;">${plant}</h2>
+        <p style="font-size:0.95rem; margin-bottom:12px;">${why}</p>
+        <div class="white-card">
+          <strong style="color:var(--green-dark-text); display:block; margin-bottom:6px;">🛡️ Hábitos clave para que no muera y dure meses:</strong>
+          <ul style="padding-left:20px; font-size:0.92rem; display:flex; flex-direction:column; gap:6px;">
+            ${habits.map(h => `<li>${h}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       LÓGICA VISTA 3: PERSONAS 40 A 60 AÑOS (DOBLE VERIFICACIÓN Y MANOS LIBRES)
+       ========================================================================== */
+    function selectSeniorStatus(status, btn) {
+      appState.selectedSeniorStatus = status;
+      document.querySelectorAll('.status-option').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function openDoubleVerification() {
+      const author = document.getElementById('seniorAuthor').value.trim() || 'Vecino';
+      const task = document.getElementById('seniorTask').value;
+      const status = appState.selectedSeniorStatus;
+      const date = document.getElementById('seniorDate').value;
+      const time = document.getElementById('seniorTime').value;
+      const notes = document.getElementById('seniorNotes').value.trim() || 'Sin observaciones adicionales';
+
+      document.getElementById('verifySummaryText').innerHTML = `
+        <div><strong>👤 Responsable:</strong> ${escapeHTML(author)}</div>
+        <div><strong>🌱 Actividad:</strong> ${escapeHTML(task)}</div>
+        <div><strong>📌 Estado:</strong> <span class="badge-state badge-${status.replace(' ', '-')}">${escapeHTML(status)}</span></div>
+        <div><strong>📅 Fecha y Hora:</strong> ${escapeHTML(date)} a las <strong>${escapeHTML(time)}</strong></div>
+        <div><strong>📝 Nota:</strong> ${escapeHTML(notes)}</div>
+      `;
+
+      const panel = document.getElementById('doubleCheckPanel');
+      panel.classList.add('open');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      if (appState.aiEnabled) {
+        speakText(`Por favor verifica: ${author}, actividad ${task}, marcada como ${status}, fecha ${date} a las ${time}. Si es correcto, pulsa confirmar.`);
+      }
+    }
+
+    function closeDoubleVerification() {
+      document.getElementById('doubleCheckPanel').classList.remove('open');
+    }
+
+    function confirmAndSaveSeniorLog() {
+      const author = document.getElementById('seniorAuthor').value.trim() || 'Vecino';
+      const task = document.getElementById('seniorTask').value;
+      const status = appState.selectedSeniorStatus;
+      const date = document.getElementById('seniorDate').value;
+      const time = document.getElementById('seniorTime').value;
+      const notes = document.getElementById('seniorNotes').value.trim() || 'Verificado correctamente';
+
+      const prevLogs = JSON.parse(JSON.stringify(appState.seniorLogs));
+      pushUndo('Registro de actividad en bitácora', () => {
+        appState.seniorLogs = prevLogs;
+        renderSeniorLogs();
+      });
+
+      appState.seniorLogs.unshift({
+        id: Date.now(),
+        author,
+        task,
+        status,
+        date,
+        time,
+        notes
+      });
+
+      document.getElementById('doubleCheckPanel').classList.remove('open');
+      document.getElementById('seniorNotes').value = '';
+      renderSeniorLogs();
+      showToast(`Actividad "${task}" (${status}) guardada y visible para todo el barrio.`, true);
+    }
+
+    function filterSeniorLogs(filter, btn) {
+      appState.seniorFilter = filter;
+      document.querySelectorAll('#view-adultos .day-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderSeniorLogs();
+    }
+
+    function renderSeniorLogs() {
+      const container = document.getElementById('seniorLogsContainer');
+      const filtered = appState.seniorFilter === 'TODOS'
+        ? appState.seniorLogs
+        : appState.seniorLogs.filter(l => l.status === appState.seniorFilter);
+
+      container.innerHTML = filtered.map(log => `
+        <div class="log-item">
+          <div style="flex:1; min-width:210px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="badge-state badge-${log.status.replace(' ', '-')}">${escapeHTML(log.status)}</span>
+              <strong style="font-size:1.02rem;">${escapeHTML(log.task)}</strong>
+            </div>
+            <div style="font-size:0.9rem; color:var(--text-muted);">
+              👤 <strong>${escapeHTML(log.author)}</strong> • 📅 ${escapeHTML(log.date)} • ⏰ ${escapeHTML(log.time)}
+            </div>
+            <div style="font-size:0.92rem; margin-top:4px;">${escapeHTML(log.notes)}</div>
+          </div>
+          <button type="button" class="btn-outline" style="min-height:40px; padding:4px 10px; font-size:0.84rem;" onclick="revertSingleLog(${log.id})">
+            ↩️ Retroceder
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function revertSingleLog(id) {
+      const prevLogs = JSON.parse(JSON.stringify(appState.seniorLogs));
+      pushUndo('Eliminación de registro', () => {
+        appState.seniorLogs = prevLogs;
+        renderSeniorLogs();
+      });
+      appState.seniorLogs = appState.seniorLogs.filter(l => l.id !== id);
+      renderSeniorLogs();
+      showToast('Registro retirado. Puedes deshacer si fue un error.', true);
+    }
+
+    /* ==========================================================================
+       ASISTENTE IA MANOS LIBRES (LECTURA EN VOZ ALTA Y DICTADO SIN TOCAR)
+       ========================================================================== */
+    function readPendingAloud() {
+      if (!appState.aiEnabled) {
+        showToast('Enciende primero el Asistente IA en la esquina inferior derecha.');
+        return;
+      }
+
+      const pendingItems = appState.seniorLogs.filter(l => l.status !== 'HECHO');
+      const doneItems = appState.seniorLogs.filter(l => l.status === 'HECHO');
+      const lastMsg = appState.neighborMessages[0];
+
+      const summarySpeech = `Hola. Te leo el estado del huerto para que no tengas que tocar la pantalla. ` +
+        `Ya está hecho: ${doneItems.map(i => i.task + ' por ' + i.author).join(', ') || 'ninguna tarea aún'}. ` +
+        `Queda pendiente o en inicio: ${pendingItems.map(i => i.task).join(', ') || 'todo al día'}. ` +
+        `Último mensaje vecinal de ${lastMsg.author}: ${lastMsg.text}`;
+
+      speakText(summarySpeech);
+    }
+
+    function speakText(text) {
+      const banner = document.getElementById('ttsSubtitleBanner');
+      const subText = document.getElementById('ttsSubtitleText');
+      banner.classList.add('active');
+      subText.textContent = '🔊 ' + text;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'es-ES';
+        utterance.rate = 0.96;
+        utterance.onend = () => {
+          setTimeout(() => banner.classList.remove('active'), 3500);
+        };
+        window.speechSynthesis.speak(utterance);
+      } else {
+        setTimeout(() => banner.classList.remove('active'), 6000);
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.getElementById('ttsSubtitleBanner').classList.remove('active');
+    }
+
+    function dictateSeniorActivity() {
+      if (!appState.aiEnabled) {
+        showToast('Enciende el Asistente IA para usar el dictado manos libres.');
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      speakText('Te escucho. Di qué actividad hiciste en el huerto.');
+
+      if (SpeechRecognition) {
+        const rec = new SpeechRecognition();
+        rec.lang = 'es-ES';
+        rec.onresult = (e) => {
+          const spoken = e.results[0][0].transcript;
+          document.getElementById('seniorNotes').value = 'Dictado por voz: ' + spoken;
+          openDoubleVerification();
+        };
+        rec.onerror = () => {
+          document.getElementById('seniorNotes').value = 'Dictado manos libres: Riego completado sin novedad';
+          openDoubleVerification();
+        };
+        rec.start();
+      } else {
+        setTimeout(() => {
+          document.getElementById('seniorNotes').value = 'Dictado manos libres: Riego completado sin novedad';
+          openDoubleVerification();
+        }, 1600);
+      }
+    }
+
+    /* ==========================================================================
+       SISTEMA GLOBAL DE DESHACER / RETROCEDER Y UTILIDADES
+       ========================================================================== */
+    function pushUndo(description, restoreFn) {
+      appState.undoStack.push({ description, restoreFn });
+      const globalBtn = document.getElementById('btnUndoGlobal');
+      if (globalBtn) globalBtn.disabled = false;
+    }
+
+    function undoLastAction() {
+      if (appState.undoStack.length === 0) return;
+      const last = appState.undoStack.pop();
+      last.restoreFn();
+      const globalBtn = document.getElementById('btnUndoGlobal');
+      if (globalBtn && appState.undoStack.length === 0) globalBtn.disabled = true;
+      showToast(`↩️ Se revirtió: ${last.description}`);
+    }
+
+    let toastTimer = null;
+    function showToast(message, allowUndo = false) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastUndoBtn').style.display = allowUndo ? 'inline-flex' : 'none';
+      banner.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 5500);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.remove('show');
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
